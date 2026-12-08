@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f6ed">
+  <title>借我一节课的时间 · 写给二十岁的你</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="cast.js"></script>
+  <script defer src="photo-index.js"></script>
+  <script defer src="captions.js"></script>
+  <script defer src="story.js"></script>
+  <script defer src="pixel.js"></script>
+  <script defer src="assets/video/hls.light.min.js"></script>
+  <script defer src="app.js"></script>
+  <link rel="stylesheet" href="yearbook.css">
+</head>
+<body>
+  <audio id="background-music" src="assets/audio/wen-wen-de-xing-fu.mp3" preload="none" loop></audio>
+  <section class="opening" id="opening" aria-label="故事开场">
+    <div class="opening-content">
+      <p id="opening-caption" aria-live="polite"></p>
+      <button type="button" class="button opening-start" id="opening-start"><span data-icon="sound" aria-hidden="true"></span>开启故事</button>
+    </div>
+  </section>
+  <header class="site-header" id="site-header">
+    <div class="wrap header-inner">
+      <div class="brand"><span class="brand-icon" data-icon="camera" aria-hidden="true"></span><span>郝啵啵的时光相册</span></div>
+      <div class="header-actions">
+        <button type="button" id="music" class="button ghost" aria-label="背景音乐" aria-pressed="false" title="播放背景音乐"><span data-icon="music" aria-hidden="true"></span><span class="sound-text">音乐</span></button>
+        <button type="button" id="sound" class="button ghost" aria-pressed="false"><span data-icon="mute" aria-hidden="true"></span><span class="sound-text">音效</span></button>
+        <button type="button" id="open-cast" class="button ghost"><span data-icon="people" aria-hidden="true"></span><span>同学录</span></button>
+        <button type="button" id="open-album" class="button album-button"><span data-icon="album" aria-hidden="true"></span>我的相册<span id="header-count" class="count" aria-hidden="true"></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" id="story-main">
+    <div class="hero">
+      <div>
+        <div class="dedication"><span data-icon="heart" aria-hidden="true"></span> 给二十岁的郝啵啵</div>
+        <h1>借我一节课的时间<span class="title-dot" aria-hidden="true">。</span></h1>
+        <div class="hero-actions">
+          <p>天还没亮透，教室里已经响起了读书声。</p>
+          <button type="button" id="restart" class="button ghost"><span data-icon="back" aria-hidden="true"></span>从头播放</button>
+        </div>
+      </div>
+      <canvas id="hero-art" class="hero-art" width="116" height="58" aria-hidden="true"></canvas>
+    </div>
+
+    <div class="layout" id="story-layout">
+      <section class="player" aria-label="互动故事">
+        <div class="scene-top">
+          <div class="scene-heading"><span id="scene-icon" class="scene-symbol" data-icon="sun" aria-hidden="true"></span><h2 id="chapter-title" tabindex="-1"></h2></div>
+          <span class="scene-time"><span data-icon="clock" aria-hidden="true"></span><span id="scene-time"></span></span>
+        </div>
+        <div class="stage" id="stage">
+          <canvas id="scene" width="420" height="218" aria-hidden="true"></canvas>
+          <span class="scene-location" id="scene-location" aria-hidden="true"></span>
+          <div id="hotspots"></div>
+          <div id="confetti" aria-hidden="true"></div>
+        </div>
+        <section class="lunch" id="lunch" aria-label="故事照片" hidden>
+          <figure class="lunch-frame">
+            <img id="lunch-photo" alt="">
+            <figcaption id="lunch-caption" aria-live="polite">
+              <span id="lunch-location" class="photo-location" hidden></span>
+              <span id="lunch-caption-text"></span>
+            </figcaption>
+          </figure>
+          <div class="lunch-controls">
+            <span id="lunch-progress"></span>
+            <button class="button ghost" type="button" id="lunch-save">收藏照片</button>
+            <button class="button ghost" type="button" id="lunch-play">暂停</button>
+            <button class="button primary" type="button" id="lunch-next"></button>
+          </div>
+        </section>
+        <section class="film" id="film" aria-label="照片放映" hidden>
+          <div class="film-screen" id="film-screen">
+            <img id="film-photo" alt="">
+            <div class="film-count" id="film-count"></div>
+          </div>
+          <div class="film-caption" aria-live="off">
+            <p id="film-category"></p>
+            <h3 id="film-title"></h3>
+            <p id="film-text"></p>
+          </div>
+          <div class="film-controls">
+            <button id="film-prev" class="button ghost" type="button" aria-label="上一张"><span data-icon="back" aria-hidden="true"></span></button>
+            <button id="film-play" class="button ghost" type="button" aria-label="暂停"></button>
+            <button id="film-next" class="button ghost" type="button" aria-label="下一张"><span data-icon="arrow" aria-hidden="true"></span></button>
+            <button id="film-collect" class="button ghost" type="button"></button>
+            <button id="film-fast" class="button ghost" type="button"></button>
+            <button id="wishes-replay" class="button ghost" type="button" hidden><span data-icon="play" aria-hidden="true"></span>重播祝福</button>
+          </div>
+          <progress id="film-progress" aria-label="放映进度"></progress>
+        </section>
+        <div class="story-panel" id="story-panel">
+          <div class="dialogue" aria-live="polite" aria-atomic="true">
+            <canvas id="portrait" width="34" height="34" aria-hidden="true"></canvas>
+            <div><p id="speaker" class="speaker"></p><p id="line" class="line"></p></div>
+          </div>
+          <button type="button" class="button ghost dialogue-photo" id="dialogue-photo" hidden><span data-icon="camera" aria-hidden="true"></span><span id="dialogue-photo-label"></span></button>
+          <div class="story-actions">
+            <p class="play-hint"><span id="hint-icon" data-icon="sparkle" aria-hidden="true"></span><span id="hint-text"></span></p>
+            <button type="button" class="button primary" id="advance"><span id="advance-label"></span><span data-icon="arrow" aria-hidden="true"></span></button>
+          </div>
+          <div id="scene-cast" class="scene-cast" aria-label="场景中的同学"></div>
+        </div>
+        <div class="scene-transition" id="scene-transition" hidden aria-hidden="true"><span>10:10</span><strong>下课了</strong></div>
+      </section>
+
+      <aside class="sidebar" aria-label="故事导航与相册">
+        <nav class="route-panel" aria-label="故事路线">
+          <div class="side-heading"><span class="side-icon" data-icon="map" aria-hidden="true"></span><h2>故事路线</h2><span id="chapter-count" class="index"></span></div>
+          <ol id="route"></ol>
+        </nav>
+        <section class="collection">
+          <span class="tape" aria-hidden="true"></span>
+          <button type="button" id="last-photo" class="polaroid" aria-label="打开我的相册">
+            <canvas id="cover-art" width="78" height="54" aria-hidden="true"></canvas>
+            <img id="cover-photo" alt="" hidden>
+          </button>
+          <div class="collection-copy"><h2>回忆收集</h2><p id="progress-text"></p><progress id="progress"></progress></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <dialog id="memory-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-top">
+      <button type="button" id="dialog-back" class="button ghost" hidden><span data-icon="back" aria-hidden="true"></span>返回</button>
+      <span id="dialog-kicker" class="dialog-kicker"></span>
+      <form method="dialog"><button type="submit" id="dialog-close" class="button ghost close" aria-label="关闭"><span data-icon="close" aria-hidden="true"></span></button></form>
+    </div>
+    <div id="dialog-body"></div>
+  </dialog>
+  <dialog id="wishes-dialog" aria-labelledby="wishes-title">
+    <div class="wishes-bar">
+      <h2 id="wishes-title">给郝啵啵的生日祝福</h2>
+      <form method="dialog"><button type="submit" id="wishes-close" class="button" autofocus>返回放映</button></form>
+    </div>
+    <div class="wishes-screen">
+      <video id="wishes-video" controls playsinline preload="none" aria-label="给郝啵啵的生日祝福视频"></video>
+      <div id="wishes-error" class="wishes-error" hidden>
+        <p>视频暂时加载失败。</p>
+        <button type="button" id="wishes-retry" class="button primary">重试播放</button>
+        <button type="button" id="wishes-skip" class="button">跳过视频</button>
+      </div>
+    </div>
+  </dialog>
+  <div id="announcement" class="sr-only" role="status"></div>
+</body>
+</html>
